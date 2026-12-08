@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control de Vacaciones – GUATEL</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mu:#5d6b82;--ac:#1f5fbf;--ok:#1d7a4d;--wn:#b45309;--bd:#dbe1ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151e;--card:#1a2230;--tx:#e8edf5;--mu:#9aa8bf;--ac:#6ea3ff;--ok:#4fcf93;--wn:#f0a85a;--bd:#2c3749}}
+:root[data-theme="dark"]{--bg:#10151e;--card:#1a2230;--tx:#e8edf5;--mu:#9aa8bf;--ac:#6ea3ff;--ok:#4fcf93;--wn:#f0a85a;--bd:#2c3749}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.3rem;margin:0 0 2px}.sub{color:var(--mu);margin:0 0 18px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--mu);margin-bottom:4px}
+input,button{font:inherit;border-radius:8px;border:1px solid var(--bd);padding:9px 12px;background:var(--bg);color:var(--tx);max-width:100%}
+button{background:var(--ac);color:#fff;border:0;cursor:pointer}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.name{font-size:1.2rem;font-weight:600}.role{color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{border:1px solid var(--bd);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.8rem;line-height:1.1}.stat span{font-size:.78rem;color:var(--mu)}
+.bar{height:10px;border-radius:5px;background:var(--bd);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--bd)}
+.err{color:var(--wn);font-size:.9rem;margin-top:8px}.hide{display:none}
+h2{font-size:1rem;margin:0 0 10px}select{font:inherit;border-radius:8px;border:1px solid var(--bd);padding:9px 12px;background:var(--bg);color:var(--tx);max-width:100%}.sm td,.sm th{font-size:.8rem;vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<h1>Control de Vacaciones</h1>
+<p class="sub">Empresa Guatemalteca de Telecomunicaciones –GUATEL– · Personal permanente (renglón 011)</p>
+
+<div class="card">
+  <label for="no">Ingrese su número de empleado (No.)</label>
+  <div class="row">
+    <input id="no" type="number" inputmode="numeric" min="1" max="10" placeholder="Ej. 8" style="width:140px">
+    <button id="go">Consultar</button>
+  </div>
+  <div id="err" class="err"></div>
+</div>
+
+<div id="res" class="card hide">
+  <div class="name" id="nm"></div>
+  <div class="role" id="pu"></div>
+  <div class="stats">
+    <div class="stat"><b id="aut">20</b><span>Días autorizados</span></div>
+    <div class="stat"><b id="dis" style="color:var(--ac)">0</b><span>Días disfrutados</span></div>
+    <div class="stat"><b id="pen" style="color:var(--ok)">20</b><span>Días pendientes de gozar</span></div>
+  </div>
+  <div class="bar"><i id="pb" style="width:0"></i></div>
+  <table id="hist" class="hide"><thead><tr><th>Del</th><th>Al</th><th>Días</th><th>Nota</th><th></th></tr></thead><tbody></tbody></table>
+  <div id="vacio" class="role hide" style="margin-top:10px">Aún no hay vacaciones registradas.</div>
+  <div id="bitw" class="hide" style="margin-top:18px"><h2>Modificaciones y cancelaciones registradas</h2>
+    <table id="bit" class="sm"><thead><tr><th>Fecha</th><th>Acción</th><th>Motivo</th><th>Detalle</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div id="adm" class="card hide">
+  <h2>Registrar vacaciones disfrutadas (administración)</h2>
+  <div class="row">
+    <div><label for="d1">Del</label><input id="d1" type="date"></div>
+    <div><label for="d2">Al</label><input id="d2" type="date"></div>
+    <div><label for="dd">Días</label><input id="dd" type="number" min="1" max="20" style="width:80px"></div>
+  </div>
+  <div style="margin-top:10px"><label for="nt">Nota (opcional)</label><input id="nt" type="text" style="width:100%"></div>
+  <div class="row" style="margin-top:12px"><button id="add">Registrar</button></div>
+  <div id="aerr" class="err"></div>
+  <div id="ed" class="hide" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--bd)">
+    <h2 id="edt"></h2>
+    <div id="edf"><div class="row">
+      <div><label for="e1">Del</label><input id="e1" type="date"></div>
+      <div><label for="e2">Al</label><input id="e2" type="date"></div>
+      <div><label for="ee">Días</label><input id="ee" type="number" min="1" max="20" style="width:80px"></div>
+    </div><div style="margin-top:10px"><label for="en">Nota</label><input id="en" type="text" style="width:100%"></div></div>
+    <div style="margin-top:10px"><label for="mot">Motivo (obligatorio)</label>
+      <select id="mot"><option value="">Seleccione…</option><option>Cancelación de vacaciones</option><option>Cambio de fechas</option><option>Error al ingresar las fechas</option></select></div>
+    <div class="row" style="margin-top:12px"><button id="okb">Confirmar</button><button id="cnb" class="sec">Cancelar</button></div>
+    <div id="eerr" class="err"></div>
+  </div>
+</div>
+</main>
+
+<script>
+const EMP={1:["Jorge Luis Alfonzo Pineda","Gerente"],2:["Walter Alfonso de León Barreno","Sub-Gerente"],3:["Ana Claudia Guirola de Davila","Director Financiero"],4:["Wilfredo Antonio Cuéllar Fuentes","Director Administrativo"],5:["Roberto Alejandro Hernández Campollo","Jefe de Asesoría Jurídica"],6:["Luis Daniel Reyes Robles","Director Técnico"],7:["Marlon Estuardo Cruz Tobias","Director de Comercialización"],8:["Ediberto Ignacio Martínez Posadas","Jefe de Auditoría Interna"],9:["Angela Nathaly Vega Orozco","Asesor de Gerencia"],10:["Lilian Patricia Villatoro Pérez","Jefe de Planificación"]};
+const AUT=20;
+const $=id=>document.getElementById(id);
+let db=null,cur=null,periodos=[],bit=[],isAdmin=false,unsub=null,editIdx=-1,editMode="";
+const fmt=p=>(p.desde||"s/f")+" al "+(p.hasta||"s/f")+" ("+p.dias+" día"+(p.dias==1?"":"s")+")";
+const fdate=s=>{try{return new Date(s).toLocaleDateString("es-GT")}catch(e){return s||""}};
+
+(async()=>{
+  try{
+    if(window.claude){
+      db=await claude.use("db");
+      const u=await claude.use("user");
+      isAdmin=u?((await u.canEdit())??false):false;
+    }
+  }catch(e){db=null}
+})();
+
+function render(){
+  const e=EMP[cur];
+  $("nm").textContent=e[0];$("pu").textContent=e[1];
+  const dis=periodos.reduce((s,p)=>s+(+p.dias||0),0);
+  const pen=Math.max(0,AUT-dis);
+  $("aut").textContent=AUT;$("dis").textContent=dis;$("pen").textContent=pen;
+  $("pb").style.width=Math.min(100,dis/AUT*100)+"%";
+  const tb=$("hist").querySelector("tbody");tb.textContent="";
+  periodos.forEach((p,i)=>{const tr=document.createElement("tr");
+    [p.desde||"",p.hasta||"",p.dias,p.nota||""].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    const ta=document.createElement("td");
+    if(isAdmin&&db){[["Editar","e"],["Eliminar","x"]].forEach(([t,m])=>{const b=document.createElement("button");b.className="sec";b.style.cssText="padding:3px 8px;font-size:.8rem;margin-right:4px";b.textContent=t;b.onclick=()=>openEd(i,m);ta.appendChild(b)})}
+    tr.appendChild(ta);tb.appendChild(tr)});
+  const bb=$("bit").querySelector("tbody");bb.textContent="";
+  bit.forEach(x=>{const tr=document.createElement("tr");[fdate(x.f),x.accion,x.motivo,x.det].forEach(v=>{const td=document.createElement("td");td.textContent=v||"";tr.appendChild(td)});bb.appendChild(tr)});
+  $("bitw").classList.toggle("hide",!bit.length);
+  $("hist").classList.toggle("hide",!periodos.length);
+  $("vacio").classList.toggle("hide",periodos.length>0);
+  $("res").classList.remove("hide");
+  $("adm").classList.toggle("hide",!(isAdmin&&db));
+}
+
+$("go").onclick=()=>{
+  const n=parseInt($("no").value,10);
+  $("err").textContent="";
+  if(!EMP[n]){$("err").textContent="Número de empleado no válido. Verifique e intente de nuevo.";$("res").classList.add("hide");$("adm").classList.add("hide");return}
+  if(unsub){unsub();unsub=null}
+  cur=n;periodos=[];bit=[];$("ed").classList.add("hide");render();
+  if(!db){$("err").textContent="Base de datos no disponible: se muestran los valores iniciales.";return}
+  const t=setTimeout(()=>{$("err").textContent="No se pudo cargar el historial."},10000);
+  unsub=db.doc("vacaciones/e"+n).onSnapshot(s=>{
+    clearTimeout(t);
+    const d=s.exists?s.data():null;
+    periodos=(d&&Array.isArray(d.periodos))?d.periodos:[];
+    bit=(d&&Array.isArray(d.bitacora))?d.bitacora:[];
+    render();
+  },er=>{clearTimeout(t);$("err").textContent="No se pudo cargar el historial."});
+};
+$("no").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+
+async function save(list,b){
+  try{await db.doc("vacaciones/e"+cur).set({periodos:list,bitacora:b||bit});$("aerr").textContent="";$("eerr").textContent=""}
+  catch(e){$("aerr").textContent="No se pudo guardar el cambio."}
+}
+$("add").onclick=()=>{
+  const dias=parseInt($("dd").value,10);
+  const usados=periodos.reduce((s,p)=>s+(+p.dias||0),0);
+  if(!dias||dias<1){$("aerr").textContent="Indique los días disfrutados.";return}
+  if(usados+dias>AUT){$("aerr").textContent="Excede los "+AUT+" días autorizados (pendientes: "+(AUT-usados)+").";return}
+  save([...periodos,{desde:$("d1").value,hasta:$("d2").value,dias,nota:$("nt").value.trim()}]);
+  ["d1","d2","dd","nt"].forEach(i=>$(i).value="");
+};
+function openEd(i,m){
+  editIdx=i;editMode=m;const p=periodos[i];
+  $("edt").textContent=(m==="e"?"Modificar":"Eliminar")+" registro: "+fmt(p);
+  $("edf").classList.toggle("hide",m!=="e");
+  $("e1").value=p.desde||"";$("e2").value=p.hasta||"";$("ee").value=p.dias;$("en").value=p.nota||"";
+  $("mot").value="";$("eerr").textContent="";$("ed").classList.remove("hide");
+}
+$("cnb").onclick=()=>{$("ed").classList.add("hide");editIdx=-1};
+$("okb").onclick=async()=>{
+  const motivo=$("mot").value;
+  if(!motivo){$("eerr").textContent="Debe seleccionar el motivo.";return}
+  const old=periodos[editIdx];if(!old)return;
+  let nl,det;
+  if(editMode==="x"){
+    nl=periodos.filter((_,i)=>i!==editIdx);det="Eliminado: "+fmt(old);
+  }else{
+    const dias=parseInt($("ee").value,10);
+    if(!dias||dias<1){$("eerr").textContent="Indique los días disfrutados.";return}
+    const otros=periodos.reduce((s,p,i)=>s+(i===editIdx?0:(+p.dias||0)),0);
+    if(otros+dias>AUT){$("eerr").textContent="Excede los "+AUT+" días autorizados.";return}
+    const nu={desde:$("e1").value,hasta:$("e2").value,dias,nota:$("en").value.trim()};
+    nl=periodos.map((p,i)=>i===editIdx?nu:p);det="Antes: "+fmt(old)+" → Ahora: "+fmt(nu);
+  }
+  const nb=[...bit,{f:new Date().toISOString(),accion:editMode==="x"?"Eliminación":"Modificación",motivo,det}];
+  await save(nl,nb);
+  $("ed").classList.add("hide");editIdx=-1;
+};
+</script>
+</body>
+</html>
